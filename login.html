@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ingia – Tradelink</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .auth-wrap { width: 100%; max-width: 420px; }
+    .auth-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+    }
+    .auth-logo {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .auth-logo span { color: var(--green); }
+    .auth-tagline {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+    .auth-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .auth-title span { color: var(--green); }
+    .auth-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--green);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+    .submit-btn:hover { background: var(--green2); }
+    .pass-wrap { position:relative; }
+    .pass-wrap input { padding-right:48px; }
+    .eye-btn {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer;
+      font-size:18px; color:var(--muted); padding:4px;
+      transition:color 0.2s; line-height:1;
+    }
+    .eye-btn:hover { color:var(--white); }
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 20px 0;
+      position: relative;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 40%;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after  { right: 0; }
+
+    @media (max-width: 480px) {
+      .auth-box { padding: 28px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-box">
+
+    <div class="auth-logo">TRADE<span>LINK</span></div>
+    <div class="auth-tagline">Biashara Yako. Mahali Pako.</div>
+
+    <h2 class="auth-title">Karibu <span>Tena</span></h2>
+    <p class="auth-sub">Ingia kwenye akaunti yako ya Tradelink</p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="form-group">
+      <label>Barua Pepe <span class="req">*</span></label>
+      <input type="email" id="email" placeholder="juma@gmail.com"/>
+    </div>
+
+    <div class="form-group">
+      <label>Nenosiri <span class="req">*</span></label>
+      <div class="pass-wrap">
+        <input type="password" id="password" placeholder="Nenosiri lako"/>
+        <button type="button" class="eye-btn" onclick="toggleEye()" id="eyeBtn">👁️</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="loginUser()">Ingia →</button>
+
+    <div class="divider">au</div>
+
+    <a href="register.html" class="btn-outline"
+      style="display:block;text-align:center;width:100%;text-decoration:none;">
+      Unda Akaunti Mpya
+    </a>
+
+    <div class="auth-switch" style="margin-top:16px;">
+      <a href="index.html">← Rudi Nyumbani</a>
+    </div>
+
+  </div>
+</div>
+
+<script src="utils.js"></script>
+<script>
+  // If already logged in, skip to dashboard
+  if (getSession()) window.location.href = "dashboard.html";
+
+  function toggleEye() {
+    let input = document.getElementById("password");
+    let btn   = document.getElementById("eyeBtn");
+    input.type = input.type === "password" ? "text" : "password";
+    btn.textContent = input.type === "password" ? "👁️" : "🙈";
+  }
+
+  function loginUser() {
+    let email = document.getElementById("email").value.trim().toLowerCase();
+    let pass  = document.getElementById("password").value;
+
+    if (!email || !pass)
+      return showAlert("alertBox","Tafadhali jaza barua pepe na nenosiri!","error");
+
+    let users = getUsers();
+    let user  = users.find(u => u.email === email && u.password === pass);
+
+    if (!user)
+      return showAlert("alertBox","Barua pepe au nenosiri si sahihi — jaribu tena!","error");
+
+    saveSession(user);
+    window.location.href = "dashboard.html";
+  }
+
+  // Enter key support
+  document.addEventListener("keyup", function(e) {
+    if (e.key === "Enter") loginUser();
+  });
+</script>
+</body>
+</html>

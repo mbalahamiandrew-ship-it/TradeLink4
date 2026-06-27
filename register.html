@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jiandikishe – Tradelink</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:24px; }
+    .auth-wrap { width:100%; max-width:500px; }
+    .auth-box {
+      background:var(--card); border:1px solid var(--border);
+      border-radius:20px; padding:40px 36px;
+    }
+    .auth-logo { text-align:center; font-size:24px; font-weight:900; letter-spacing:1px; margin-bottom:6px; }
+    .auth-logo span { color:var(--green); }
+    .auth-tagline { text-align:center; color:var(--muted); font-size:13px; margin-bottom:28px; }
+    .auth-title { font-size:26px; font-weight:900; margin-bottom:4px; }
+    .auth-title span { color:var(--green); }
+    .auth-sub { color:var(--muted); font-size:14px; margin-bottom:24px; }
+
+    /* Password wrapper with eye icon */
+    .pass-wrap { position:relative; }
+    .pass-wrap input { padding-right:48px; }
+    .eye-btn {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer;
+      font-size:18px; color:var(--muted); padding:4px;
+      transition:color 0.2s; line-height:1;
+    }
+    .eye-btn:hover { color:var(--white); }
+
+    /* Password strength meter */
+    .strength-bar {
+      display:flex; gap:4px; margin-top:8px;
+    }
+    .strength-seg {
+      flex:1; height:4px; border-radius:100px;
+      background:rgba(255,255,255,0.1);
+      transition:background 0.3s;
+    }
+    .strength-label {
+      font-size:12px; color:var(--muted); margin-top:5px;
+      display:flex; justify-content:space-between;
+    }
+
+    /* Password requirements */
+    .pass-reqs {
+      background:rgba(255,255,255,0.04);
+      border:1px solid var(--border);
+      border-radius:10px; padding:12px 14px;
+      margin-top:10px; display:none;
+    }
+    .pass-reqs.show { display:block; }
+    .req-item {
+      display:flex; align-items:center; gap:8px;
+      font-size:12px; color:var(--muted);
+      margin-bottom:5px; transition:color 0.2s;
+    }
+    .req-item:last-child { margin-bottom:0; }
+    .req-item.met { color:var(--green); }
+    .req-icon { font-size:13px; width:16px; text-align:center; }
+
+    .submit-btn {
+      width:100%; padding:15px; background:var(--green); border:none;
+      border-radius:10px; color:white; font-size:16px; font-weight:800;
+      cursor:pointer; transition:background 0.2s; margin-top:6px;
+    }
+    .submit-btn:hover { background:var(--green2); }
+    .submit-btn:disabled { background:#2a4a2a; color:#4a7a4a; cursor:not-allowed; }
+    .auth-switch { text-align:center; margin-top:20px; font-size:14px; color:var(--muted); }
+    .auth-switch a { color:var(--green); font-weight:700; }
+
+    @media(max-width:480px){ .auth-box{padding:28px 18px;} }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-box">
+
+    <div class="auth-logo">TRADE<span>LINK</span></div>
+    <div class="auth-tagline">Biashara Yako. Mahali Pako.</div>
+
+    <h2 class="auth-title">Unda <span>Akaunti</span></h2>
+    <p class="auth-sub">Jiandikishe bure na uanze kuuza leo</p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Jina la Kwanza <span class="req">*</span></label>
+        <input type="text" id="firstName" placeholder="Juma"/>
+      </div>
+      <div class="form-group">
+        <label>Jina la Mwisho <span class="req">*</span></label>
+        <input type="text" id="lastName" placeholder="Mwamba"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Namba ya Simu <span class="req">*</span></label>
+      <input type="tel" id="phone" placeholder="+255 7XX XXX XXX"/>
+    </div>
+
+    <div class="form-group">
+      <label>Barua Pepe <span class="req">*</span></label>
+      <input type="email" id="email" placeholder="juma@gmail.com"/>
+    </div>
+
+    <!-- Region dropdown -->
+    <div class="form-group">
+      <label>Mkoa Wako <span class="req">*</span></label>
+      <select id="region">
+        <option value="">Chagua mkoa wako...</option>
+        <optgroup label="── Kanda ya Pwani ──">
+          <option>Dar es Salaam</option>
+          <option>Pwani (Coast)</option>
+          <option>Tanga</option>
+          <option>Lindi</option>
+          <option>Mtwara</option>
+        </optgroup>
+        <optgroup label="── Kanda ya Kaskazini ──">
+          <option>Arusha</option>
+          <option>Kilimanjaro</option>
+          <option>Manyara</option>
+          <option>Morogoro</option>
+        </optgroup>
+        <optgroup label="── Kanda ya Ziwa ──">
+          <option>Mwanza</option>
+          <option>Mara</option>
+          <option>Kagera</option>
+          <option>Geita</option>
+          <option>Simiyu</option>
+          <option>Shinyanga</option>
+        </optgroup>
+        <optgroup label="── Kanda ya Kati ──">
+          <option>Dodoma (Makao Makuu)</option>
+          <option>Singida</option>
+          <option>Tabora</option>
+        </optgroup>
+        <optgroup label="── Kanda ya Kusini ──">
+          <option>Mbeya</option>
+          <option>Songwe</option>
+          <option>Iringa</option>
+          <option>Njombe</option>
+          <option>Rukwa</option>
+          <option>Katavi</option>
+        </optgroup>
+        <optgroup label="── Kanda ya Magharibi ──">
+          <option>Kigoma</option>
+          <option>Tabora</option>
+        </optgroup>
+        <optgroup label="── Visiwani ──">
+          <option>Zanzibar Mjini Magharibi</option>
+          <option>Zanzibar Kaskazini</option>
+          <option>Zanzibar Kusini</option>
+          <option>Pemba Kaskazini</option>
+          <option>Pemba Kusini</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Password with eye + strength -->
+    <div class="form-group">
+      <label>Nenosiri <span class="req">*</span></label>
+      <div class="pass-wrap">
+        <input type="password" id="password" placeholder="Nenosiri lako"
+          oninput="checkStrength(this.value)" onfocus="showReqs(true)" onblur="showReqs(false)"/>
+        <button type="button" class="eye-btn" onclick="toggleEye('password','eye1')" id="eye1">👁️</button>
+      </div>
+      <!-- Strength bar -->
+      <div class="strength-bar" id="strengthBar">
+        <div class="strength-seg" id="seg1"></div>
+        <div class="strength-seg" id="seg2"></div>
+        <div class="strength-seg" id="seg3"></div>
+        <div class="strength-seg" id="seg4"></div>
+      </div>
+      <div class="strength-label">
+        <span id="strengthText" style="color:var(--muted);">Nguvu ya nenosiri</span>
+      </div>
+      <!-- Requirements checklist -->
+      <div class="pass-reqs" id="passReqs">
+        <div class="req-item" id="req-len"><span class="req-icon">○</span> Angalau herufi 8</div>
+        <div class="req-item" id="req-upper"><span class="req-icon">○</span> Herufi kubwa (A-Z)</div>
+        <div class="req-item" id="req-lower"><span class="req-icon">○</span> Herufi ndogo (a-z)</div>
+        <div class="req-item" id="req-num"><span class="req-icon">○</span> Nambari (0-9)</div>
+        <div class="req-item" id="req-special"><span class="req-icon">○</span> Herufi maalum (!@#$%)</div>
+      </div>
+    </div>
+
+    <!-- Confirm password with eye -->
+    <div class="form-group">
+      <label>Thibitisha Nenosiri <span class="req">*</span></label>
+      <div class="pass-wrap">
+        <input type="password" id="confirm" placeholder="Rudia nenosiri"
+          oninput="checkMatch()"/>
+        <button type="button" class="eye-btn" onclick="toggleEye('confirm','eye2')" id="eye2">👁️</button>
+      </div>
+      <div id="matchMsg" style="font-size:12px;margin-top:5px;"></div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="registerUser()">
+      Jiandikishe Sasa →
+    </button>
+
+    <div class="auth-switch">
+      Una akaunti tayari? <a href="login.html">Ingia hapa</a>
+    </div>
+
+  </div>
+</div>
+
+<script src="utils.js"></script>
+<script>
+
+  // ── EYE TOGGLE ──
+  function toggleEye(inputId, btnId) {
+    let input = document.getElementById(inputId);
+    let btn   = document.getElementById(btnId);
+    if (input.type === "password") {
+      input.type = "text";
+      btn.textContent = "🙈";
+    } else {
+      input.type = "password";
+      btn.textContent = "👁️";
+    }
+  }
+
+  // ── SHOW/HIDE REQUIREMENTS ──
+  function showReqs(show) {
+    let reqs = document.getElementById("passReqs");
+    if (show) reqs.classList.add("show");
+    // Keep showing if password has content
+    let pass = document.getElementById("password").value;
+    if (!show && pass.length === 0) reqs.classList.remove("show");
+  }
+
+  // ── PASSWORD STRENGTH ──
+  function checkStrength(pass) {
+    document.getElementById("passReqs").classList.add("show");
+
+    let checks = {
+      len:     pass.length >= 8,
+      upper:   /[A-Z]/.test(pass),
+      lower:   /[a-z]/.test(pass),
+      num:     /[0-9]/.test(pass),
+      special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pass)
+    };
+
+    // Update requirement items
+    updateReq("req-len",     checks.len);
+    updateReq("req-upper",   checks.upper);
+    updateReq("req-lower",   checks.lower);
+    updateReq("req-num",     checks.num);
+    updateReq("req-special", checks.special);
+
+    // Calculate score
+    let score = Object.values(checks).filter(Boolean).length;
+
+    // Update strength bar
+    let colors = ["","#ff4444","#ff8800","#ffcc00","#00A651"];
+    let labels = ["","Dhaifu Sana","Dhaifu","Wastani","Nguvu"];
+    let segs   = ["seg1","seg2","seg3","seg4"];
+
+    segs.forEach(function(id, i) {
+      document.getElementById(id).style.background =
+        i < score ? colors[score] : "rgba(255,255,255,0.1)";
+    });
+
+    let strengthText = document.getElementById("strengthText");
+    strengthText.textContent = pass.length > 0 ? labels[score] || "Nguvu Sana ✓" : "Nguvu ya nenosiri";
+    strengthText.style.color = pass.length > 0 ? (colors[score] || "#00A651") : "var(--muted)";
+
+    checkMatch();
+  }
+
+  function updateReq(id, met) {
+    let el = document.getElementById(id);
+    el.classList.toggle("met", met);
+    el.querySelector(".req-icon").textContent = met ? "✓" : "○";
+  }
+
+  // ── MATCH CHECK ──
+  function checkMatch() {
+    let pass    = document.getElementById("password").value;
+    let confirm = document.getElementById("confirm").value;
+    let msg     = document.getElementById("matchMsg");
+    if (!confirm) { msg.textContent = ""; return; }
+    if (pass === confirm) {
+      msg.style.color = "var(--green)";
+      msg.textContent = "✓ Manenosiri yanafanana";
+    } else {
+      msg.style.color = "#ff6b6b";
+      msg.textContent = "✗ Manenosiri hayafanani";
+    }
+  }
+
+  // ── REGISTER ──
+  function registerUser() {
+    let first   = document.getElementById("firstName").value.trim();
+    let last    = document.getElementById("lastName").value.trim();
+    let phone   = document.getElementById("phone").value.trim();
+    let email   = document.getElementById("email").value.trim().toLowerCase();
+    let region  = document.getElementById("region").value;
+    let pass    = document.getElementById("password").value;
+    let confirm = document.getElementById("confirm").value;
+
+    if (!first || !last || !phone || !email || !region || !pass)
+      return showAlert("alertBox","Tafadhali jaza sehemu zote muhimu!","error");
+
+    // Password requirements
+    if (pass.length < 8)
+      return showAlert("alertBox","Nenosiri lazima liwe na herufi 8 au zaidi!","error");
+    if (!/[A-Z]/.test(pass))
+      return showAlert("alertBox","Nenosiri lazima liwe na herufi kubwa (A-Z)!","error");
+    if (!/[a-z]/.test(pass))
+      return showAlert("alertBox","Nenosiri lazima liwe na herufi ndogo (a-z)!","error");
+    if (!/[0-9]/.test(pass))
+      return showAlert("alertBox","Nenosiri lazima liwe na nambari (0-9)!","error");
+    if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pass))
+      return showAlert("alertBox","Nenosiri lazima liwe na herufi maalum (!@#$%)!","error");
+    if (pass !== confirm)
+      return showAlert("alertBox","Manenosiri hayafanani — jaribu tena!","error");
+
+    let users  = getUsers();
+    let exists = users.find(u => u.email === email);
+    if (exists)
+      return showAlert("alertBox","Barua pepe hii tayari imesajiliwa!","error");
+
+    let user = {
+      id:        Date.now(),
+      firstName: first,
+      lastName:  last,
+      phone:     phone,
+      email:     email,
+      region:    region,
+      password:  pass,
+      joinDate:  new Date().toLocaleDateString("sw-TZ")
+    };
+
+    users.push(user);
+    saveUsers(users);
+    showAlert("alertBox","✓ Akaunti imefunguliwa! Tunakupeleka...","success");
+    setTimeout(() => window.location.href = "login.html", 1800);
+  }
+</script>
+</body>
+</html>
